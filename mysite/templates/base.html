@@ -11,51 +11,60 @@
     </head>
     <body class="bg-gray-50 text-gray-800 antialiased">
 
-        <nav class="bg-white border-b shadow-sm">
+        <nav class="app-nav" aria-label="Navegação principal">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex h-16 items-center justify-between">
-                    <div class="flex items-center gap-6">
-                        <a href="/" class="flex items-center gap-3">
-                            <img src="{% static 'logo.svg' %}" alt="Oráculo IA" class="h-8 w-8">
-                            <span class="font-semibold text-lg">Oráculo IA</span>
+                    <div class="flex items-center gap-7">
+                        <a href="/" class="brand-link flex items-center gap-3 no-underline">
+                            <img src="{% static 'logo.svg' %}" alt="" class="brand-mark">
+                            <span class="font-semibold text-lg tracking-tight text-gray-900">Oráculo <span class="text-indigo-600">IA</span></span>
                         </a>
 
-                        <div class="hidden sm:flex sm:items-center sm:space-x-4">
+                        <div class="desktop-links hidden sm:flex sm:items-center sm:space-x-5">
                             {% url 'chat' as chat_url %}{% if chat_url %}
-                                <a href="{{ chat_url }}" class="text-sm font-medium text-gray-600 hover:text-gray-900">Chat</a>
+                                <a href="{{ chat_url }}" class="text-sm font-medium text-gray-600">Chat</a>
                             {% endif %}
                             {% url 'treinar_ia' as treinar_url %}{% if treinar_url %}
-                                <a href="{{ treinar_url }}" class="text-sm font-medium text-gray-600 hover:text-gray-900">Treinar IA</a>
+                                <a href="{{ treinar_url }}" class="text-sm font-medium text-gray-600">Treinar IA</a>
                             {% endif %}
                             {% url 'permissoes' as perm_url %}
                             {% if perm_url and request.user.is_authenticated %}
                                 {% if request.user.is_superuser or request.user|has_role:'gerente' %}
-                                    <a href="{{ perm_url }}" class="text-sm font-medium text-gray-600 hover:text-gray-900">Permissões</a>
+                                    <a href="{{ perm_url }}" class="text-sm font-medium text-gray-600">Permissões</a>
                                 {% endif %}
                             {% endif %}
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-4">
+                    <div class="hidden sm:flex items-center gap-4">
                         {% if request.user.is_authenticated %}
-                            <span class="text-sm text-gray-700 hidden sm:inline">Olá, {{ request.user.username }}</span>
+                            <span class="text-sm text-gray-600">Olá, <strong class="text-gray-900">{{ request.user.username }}</strong></span>
                             {% url 'logout' as logout_url %}{% if logout_url %}
-                                <a href="{{ logout_url }}" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">Sair</a>
+                                <a href="{{ logout_url }}" class="primary-action px-4 py-2 text-sm font-semibold">Sair</a>
                             {% endif %}
                         {% else %}
                             {% url 'login' as login_url %}{% if login_url %}
-                                <a href="{{ login_url }}" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">Entrar</a>
+                                <a href="{{ login_url }}" class="text-sm font-semibold text-gray-700">Entrar</a>
                             {% endif %}
                             {% url 'cadastro' as cad_url %}{% if cad_url %}
-                                <a href="{{ cad_url }}" class="text-sm text-gray-700 hover:text-gray-900">Criar conta</a>
+                                <a href="{{ cad_url }}" class="primary-action px-4 py-2 text-sm font-semibold">Criar conta</a>
                             {% endif %}
                         {% endif %}
                     </div>
+
+                    <button type="button" data-toggle="mobile-menu" aria-controls="mobile-menu" aria-expanded="false" class="sm:hidden rounded-xl border border-gray-200 bg-white p-2 text-gray-700" aria-label="Abrir menu">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    </button>
                 </div>
+            </div>
+            <div id="mobile-menu" class="mobile-menu sm:hidden bg-white/95 border-t border-gray-100">
+                {% url 'chat' as chat_url %}{% if chat_url %}<a href="{{ chat_url }}" class="text-sm font-medium text-gray-700">Chat</a>{% endif %}
+                {% url 'treinar_ia' as treinar_url %}{% if treinar_url %}<a href="{{ treinar_url }}" class="text-sm font-medium text-gray-700">Treinar IA</a>{% endif %}
+                {% if request.user.is_authenticated %}{% url 'logout' as logout_url %}{% if logout_url %}<a href="{{ logout_url }}" class="text-sm font-medium text-indigo-600">Sair</a>{% endif %}{% else %}{% url 'login' as login_url %}{% if login_url %}<a href="{{ login_url }}" class="text-sm font-medium text-indigo-600">Entrar</a>{% endif %}{% endif %}
             </div>
         </nav>
 
-        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <main class="app-main max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
             {% if messages %}
                 <div class="mb-6">
@@ -71,7 +80,7 @@
             {% endblock %}
         </main>
 
-        <footer class="bg-white border-t">
+        <footer class="app-footer bg-white/70">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-sm text-gray-500">
                 {% now "Y" as current_year %}
                 &copy; {{ current_year }} Oráculo IA — Desenvolvido por Jonathan Duarte, Ramon Nogueira e Matheus Santos

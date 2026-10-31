@@ -23,11 +23,10 @@ class OraculoAccessControlSecurityTests(TestCase):
         self.auth_client = Client()
         self.auth_client.force_login(self.user)
 
-    def test_anonymous_can_view_chat_ui_as_landing(self):
-        # A interface de chat atua como landing page pública da aplicação
+    def test_anonymous_cannot_view_chat_ui(self):
         response = self.anonymous_client.get(reverse("chat"))
-        self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, "chat.html")
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/usuarios/login/", response.url)
 
     def test_anonymous_cannot_access_treinar_ia(self):
         response = self.anonymous_client.get(reverse("treinar_ia"))

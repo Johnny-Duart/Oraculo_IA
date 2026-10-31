@@ -81,7 +81,7 @@
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 
     <main>
-        <header class="relative isolate bg-lime-200/80">
+        <header class="chat-header relative isolate bg-lime-200/80">
             <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
                 <div class="mx-auto flex max-w-2xl items-center justify-between gap-x-8 lg:mx-0 lg:max-w-none">
                     <div class="flex items-center gap-x-6">
@@ -103,18 +103,18 @@
             </div>
         </header>
         <div class="px-4 md:px-0">
-            <div class="mx-auto bg-slate-50 mt-8 max-w-4xl px-4 py-16 sm:px-6 lg:px-8 border border-slate-200/60 rounded-md">
+            <div class="chat-shell mx-auto bg-white/90 mt-8 max-w-4xl px-4 py-10 sm:px-6 lg:px-8 rounded-md">
 
                 <div class="flex flex-col gap-6" id="chat">
 
                     <div class="flex items-start gap-2.5">
-                        <img class="w-12 h-12 rounded-full" src="{% static 'assistente_virtual.png' %}" alt="Jese image">
+                        <img class="chat-avatar w-12 h-12 rounded-full" src="{% static 'assistente_virtual.png' %}" alt="Jese image">
                         <div class="flex flex-col gap-1 w-full max-w-2xl">
                             <div class="flex items-center gap-2 mb-1">
                                 <span class="text-sm font-semibold text-gray-900">Iazete</span>
                                 <span id="hora-inicial" class="text-xs font-normal text-gray-500"></span>
                             </div>
-                            <div class="flex flex-col leading-1.5 p-4 border-gray-200 bg-gray-200 rounded-e-xl rounded-es-xl">
+                            <div class="chat-message-assistant flex flex-col leading-1.5 p-4 rounded-e-xl rounded-es-xl">
                             <p class="text-sm font-normal py-2.5 text-gray-900">
                                 Olá, eu sou sua assistente virtual. Como posso ajudar?
                             </p>
@@ -128,7 +128,7 @@
         </div>
 
         <div class="px-4 md:px-0">
-            <div class="mx-auto bg-slate-50 mt-6 max-w-4xl px-4 py-4 sm:px-6 lg:px-8 border border-slate-200/60 rounded-md">
+            <div class="chat-composer mx-auto bg-white/95 mt-6 max-w-4xl px-4 py-4 sm:px-6 lg:px-8 rounded-md">
                 <form id="form-pergunta">
                     <div class="flex items-center gap-4">
                         <input 
@@ -229,7 +229,7 @@
                             <span class="text-xs font-normal text-gray-500">${horaAtual}</span>
                             <span class="text-sm font-semibold text-gray-900">Você</span>
                         </div>
-                        <div class="flex flex-col leading-1.5 p-4 bg-lime-200 text-gray-900 rounded-s-xl rounded-ee-xl text-left">
+                        <div class="chat-message-user flex flex-col leading-1.5 p-4 text-gray-900 rounded-s-xl rounded-ee-xl text-left">
                             <p class="text-sm font-normal py-1">
                                 ${pergunta}
                             </p>
@@ -243,13 +243,13 @@
                 novaMensagem.className = "flex items-start gap-2.5";
             
                 novaMensagem.innerHTML = `
-                    <img class="w-12 h-12 rounded-full flex-shrink-0" src="{% static 'assistente_virtual.png' %}">
+                    <img class="chat-avatar w-12 h-12 rounded-full flex-shrink-0" src="{% static 'assistente_virtual.png' %}">
                     <div class="flex flex-col gap-1 w-full max-w-2xl">
                         <div class="flex items-center gap-2 mb-1">
                             <span class="text-sm font-semibold text-gray-900">Iazete</span>
                             <span class="text-xs font-normal text-gray-500">${getHoraAtual()}</span>
                         </div>
-                        <div class="p-4 bg-gray-200 rounded-e-xl rounded-es-xl">
+                        <div class="chat-message-assistant p-4 rounded-e-xl rounded-es-xl">
                             <div id="resposta-Iazete-${perguntaId}" class="text-sm text-gray-900 markdown-body"></div>
                         </div>
                         <a href="/oraculo/ver_fontes/${perguntaId}" class="text-xs text-indigo-600 hover:underline">
