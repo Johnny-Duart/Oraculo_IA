@@ -1,71 +1,73 @@
-# 🤖 Oráculo IA: chatbot com RAG + WhatsApp
+🇺🇸 English | [🇧🇷 Português](README.pt-BR.md)
 
-Sistema em Django que monta uma base de conhecimento a partir de **sites, textos e PDFs** e responde perguntas sobre ela usando **RAG** (Retrieval-Augmented Generation), pela interface web ou direto pelo **WhatsApp**.
+# 🤖 Oráculo IA: RAG chatbot + WhatsApp
+
+A Django app that builds a knowledge base from **websites, text and PDFs** and answers questions about it using **RAG** (Retrieval-Augmented Generation), through a web interface or directly on **WhatsApp**.
 
 <img width="800" height="500" alt="demo-oraculo" src="https://github.com/user-attachments/assets/832d6687-feef-4b6f-beaf-5ea2d423633f" />
 
 
-## O que ele faz
+## Features
 
-- **Treinamento** a partir de URL, texto digitado ou PDF, processado em segundo plano para não travar a interface
-- **Chat web** com resposta em streaming e indicação das fontes usadas
-- **WhatsApp:** recebe a mensagem por webhook, agrupa mensagens enviadas em sequência e responde com base nos documentos
-- **Usuários e permissões** com dois papéis (gerente e funcionário)
+- **Training** from a URL, typed text or a PDF, processed in the background so the interface never freezes
+- **Web chat** with streamed answers and the sources used for each one
+- **WhatsApp:** receives messages through a webhook, groups messages sent in a row and answers based on the documents
+- **Users and permissions** with two roles (manager and employee)
 
-## Arquitetura
+## Architecture
 
-**Treinamento** (em segundo plano)
+**Training** (in the background)
 
 ```mermaid
 flowchart LR
-    P["Painel web<br/>URL · texto · PDF"] -->|post_save| Q["Django Q<br/>worker"]
-    Q -->|"extração + chunks"| EMB["Ollama<br/>nomic-embed-text"]
-    EMB -->|vetores| F[("FAISS")]
+    P["Web panel<br/>URL · text · PDF"] -->|post_save| Q["Django Q<br/>worker"]
+    Q -->|"extraction + chunks"| EMB["Ollama<br/>nomic-embed-text"]
+    EMB -->|vectors| F[("FAISS")]
 ```
 
-**Pergunta** (pela web ou pelo WhatsApp)
+**Question** (from the web or WhatsApp)
 
 ```mermaid
 flowchart LR
     W["WhatsApp"] <-->|webhook| EV["Evolution API"]
     EV <--> D["Django"]
-    CH["Chat web"] <--> D
-    D -->|"busca MMR"| F[("FAISS")]
-    D <-->|"prompt + contexto"| LLM["Ollama<br/>llama3"]
+    CH["Web chat"] <--> D
+    D -->|"MMR search"| F[("FAISS")]
+    D <-->|"prompt + context"| LLM["Ollama<br/>llama3"]
 ```
 
-| App Django | Responsabilidade |
+| Django app | Responsibility |
 |---|---|
-| `core/` | Configurações do projeto e URLs principais |
-| `usuarios/` | Cadastro, login, papéis (gerente/funcionário) e gestão de colaboradores |
-| `oraculo/` | Treinamento (signals + Django Q), pipeline de RAG, chat web e webhook do WhatsApp |
+| `core/` | Project settings and main URLs |
+| `usuarios/` | Sign-up, login, roles (manager/employee) and team management |
+| `oraculo/` | Training (signals + Django Q), RAG pipeline, web chat and WhatsApp webhook |
 
-## Como funciona
+## How it works
 
-**Treinamento**
-1. O usuário envia um site, texto ou PDF pelo painel
-2. Um `post_save` dispara uma tarefa assíncrona no **Django Q**
-3. O conteúdo é extraído (HTML limpo com BeautifulSoup), dividido em chunks de 500 caracteres com 100 de overlap e transformado em embeddings (`nomic-embed-text` via **Ollama**)
-4. Os vetores são salvos no índice **FAISS**. Se o índice estiver ausente ou corrompido, ele é recriado
+**Training**
+1. The user submits a website, text or PDF in the panel
+2. A `post_save` signal triggers an asynchronous task in **Django Q**
+3. The content is extracted (HTML cleaned with BeautifulSoup), split into 500-character chunks with a 100-character overlap and turned into embeddings (`nomic-embed-text` via **Ollama**)
+4. The vectors are saved in the **FAISS** index. If the index is missing or corrupted, it is rebuilt
 
-**Pergunta pelo WhatsApp**
-1. A **Evolution API** envia um webhook para o Django, que valida a API key
-2. A mensagem fica num buffer em cache por alguns segundos, para juntar mensagens seguidas
-3. Os trechos mais relevantes são buscados no FAISS com **MMR** (relevância com diversidade)
-4. O prompt com esse contexto vai para o LLM (`llama3` via Ollama), e a resposta volta pelo WhatsApp
+**Question on WhatsApp**
+1. The **Evolution API** sends a webhook to Django, which validates the API key
+2. The message waits in a cache buffer for a few seconds, so consecutive messages are grouped
+3. The most relevant chunks are retrieved from FAISS with **MMR** (relevance with diversity)
+4. The prompt with that context goes to the LLM (`llama3` via Ollama), and the answer is sent back on WhatsApp
 
-## Decisões técnicas
+## Technical decisions
 
-- **Ollama em vez de API paga:** roda localmente, sem custo por requisição e sem enviar documentos para terceiros
-- **Django Q para o treinamento:** gerar embeddings de um PDF grande leva tempo, e a requisição web não pode esperar
-- **MMR em vez de similaridade pura:** evita que os trechos recuperados sejam quase iguais entre si
-- **Buffer de mensagens:** no WhatsApp as pessoas mandam a pergunta em várias mensagens curtas, e responder cada uma separada gerava respostas sem contexto
+- **Ollama instead of a paid API:** runs locally, with no per-request cost and without sending documents to third parties
+- **Django Q for training:** generating embeddings for a large PDF takes time, and a web request can't wait for it
+- **MMR instead of plain similarity:** keeps the retrieved chunks from being near-duplicates of each other
+- **Message buffer:** on WhatsApp people split a question into several short messages, and answering each one separately produced answers with no context
 
-## Testes
+## Tests
 
-72 testes automatizados com o test runner do Django:
-- **Funcionais:** autenticação, permissões, modelos, chunking, limpeza de HTML, Unicode e webhook
-- **Segurança:** escalada de privilégio, CSRF, XSS, SQL injection, path traversal no upload e webhook sem API key (401)
+72 automated tests with Django's test runner:
+- **Functional:** authentication, permissions, models, chunking, HTML cleaning, Unicode and webhook
+- **Security:** privilege escalation, CSRF, XSS, SQL injection, path traversal on upload and webhook without an API key (401)
 
 ```bash
 python manage.py test
@@ -75,9 +77,9 @@ python manage.py test
 
 Python 3.13 · Django · Django Q · LangChain · FAISS · Ollama · BeautifulSoup · Evolution API · Docker · Tailwind CSS
 
-## Como rodar
+## Running locally
 
-**Pré-requisitos:** Python 3.13, [Ollama](https://ollama.com) e Docker.
+**Requirements:** Python 3.13, [Ollama](https://ollama.com) and Docker.
 
 ```bash
 ollama pull nomic-embed-text
@@ -85,26 +87,26 @@ ollama pull llama3
 
 git clone https://github.com/Johnny-Duart/Oraculo_IA.git
 cd Oraculo_IA/mysite
-cp .env.example .env      # preencha SECRET_KEY e as chaves da Evolution API
+cp .env.example .env      # fill in SECRET_KEY and the Evolution API keys
 
-poetry install            # ou: pip install -r ../requirements.txt
+poetry install            # or: pip install -r ../requirements.txt
 poetry run python manage.py migrate
 ```
 
-Em três terminais:
+In three terminals:
 
 ```bash
-poetry run python manage.py runserver 8001   # aplicação web
-poetry run python manage.py qcluster         # worker do treinamento
-ngrok http 8001                              # só para o webhook do WhatsApp
+poetry run python manage.py runserver 8001   # web app
+poetry run python manage.py qcluster         # training worker
+ngrok http 8001                              # only for the WhatsApp webhook
 ```
 
-**WhatsApp (opcional):** suba a Evolution API com `docker compose up -d`, rode `python oraculo/create_instance.py` e `python oraculo/connect.py`, escaneie o QR code e cadastre a URL do ngrok + `/oraculo/webhook_whatsapp/` como webhook.
+**WhatsApp (optional):** start the Evolution API with `docker compose up -d`, run `python oraculo/create_instance.py` and `python oraculo/connect.py`, scan the QR code and register the ngrok URL + `/oraculo/webhook_whatsapp/` as the webhook.
 
-> Projeto configurado para desenvolvimento local (SQLite e `DEBUG=True`). Não está pronto para produção.
+> Configured for local development (SQLite and `DEBUG=True`). Not production-ready.
 
-## Equipe
+## Team
 
-- [Jonathan Duarte](https://www.linkedin.com/in/johnny-duart/): arquitetura, back-end, pipeline de RAG, integração com o WhatsApp, autenticação e testes 
-- [Ramon Nogueira](https://www.linkedin.com/in/ramon-nogueira-98a1a6404/): estilização das telas (HTML/Tailwind) 
-- [Matheus Santos](https://www.linkedin.com/in/matheus-r-santos/): ajuste da versão da Evolution API para o envio de mensagens funcionar
+- [Jonathan Duarte](https://www.linkedin.com/in/johnny-duart/): architecture, back-end, RAG pipeline, WhatsApp integration, authentication and tests
+- [Ramon Nogueira](https://www.linkedin.com/in/ramon-nogueira-98a1a6404/): UI styling (HTML/Tailwind)
+- [Matheus Santos](https://www.linkedin.com/in/matheus-r-santos/): fixed the Evolution API version so message sending works
