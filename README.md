@@ -23,6 +23,7 @@ flowchart LR
     end
 
     subgraph C["Pergunta"]
+        direction LR
         W["WhatsApp"] --> EV["Evolution API"]
         EV -->|webhook| D["Django"]
         CH["Chat web"] --> D
