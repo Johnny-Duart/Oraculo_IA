@@ -14,25 +14,24 @@ Sistema em Django que monta uma base de conhecimento a partir de **sites, textos
 
 ## Arquitetura
 
-```mermaid
-flowchart TB
-    subgraph T["Treinamento (em segundo plano)"]
-        direction LR
-        P["Painel web<br/>URL · texto · PDF"] -->|post_save| Q["Django Q<br/>worker"]
-        Q -->|"extração + chunks"| EMB["Ollama<br/>nomic-embed-text"]
-        EMB -->|vetores| F[("FAISS")]
-    end
+**Treinamento** (em segundo plano)
 
-    subgraph C["Pergunta"]
-        direction LR
-        W["WhatsApp"] --> EV["Evolution API"]
-        EV -->|webhook| D["Django"]
-        CH["Chat web"] --> D
-        D -->|"busca MMR"| F
-        D -->|"prompt + contexto"| LLM["Ollama<br/>llama3"]
-        LLM -->|resposta| D
-        D -->|resposta| EV
-    end
+```mermaid
+flowchart LR
+    P["Painel web<br/>URL · texto · PDF"] -->|post_save| Q["Django Q<br/>worker"]
+    Q -->|"extração + chunks"| EMB["Ollama<br/>nomic-embed-text"]
+    EMB -->|vetores| F[("FAISS")]
+```
+
+**Pergunta** (pela web ou pelo WhatsApp)
+
+```mermaid
+flowchart LR
+    W["WhatsApp"] <-->|webhook| EV["Evolution API"]
+    EV <--> D["Django"]
+    CH["Chat web"] <--> D
+    D -->|"busca MMR"| F[("FAISS")]
+    D <-->|"prompt + contexto"| LLM["Ollama<br/>llama3"]
 ```
 
 | App Django | Responsabilidade |
