@@ -15,8 +15,9 @@ Sistema em Django que monta uma base de conhecimento a partir de **sites, textos
 ## Arquitetura
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph T["Treinamento (em segundo plano)"]
+        direction LR
         P["Painel web<br/>URL · texto · PDF"] -->|post_save| Q["Django Q<br/>worker"]
         Q -->|"extração + chunks"| EMB["Ollama<br/>nomic-embed-text"]
         EMB -->|vetores| F[("FAISS")]
